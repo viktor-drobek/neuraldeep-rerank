@@ -9,6 +9,10 @@ metadata:
 
 # Reranking candidate documents
 
+## Shell runtime
+
+Use `scripts/client.sh`; it requires only POSIX `sh`, `curl` and `jq`, and never reads `.env`. Books read-only GET operations are implemented. Billed inference and Drift remote execution remain fail-closed until their shell billing/preflight contract is verified. Runtime state and artifacts must be kept outside the checkout.
+
 ## Scope
 
 The helper accepts `bge-reranker` and `qwen3-reranker-8b`. The default is `bge-reranker`. Supply a nonempty query and nonempty document strings. Query plus all documents must fit within 105 600 characters. This helper also caps a batch at 512 documents.
@@ -38,14 +42,14 @@ Read-only preflight does not create state or an artifact.
 
 ```bash
 RUNTIME=/path/to/private/runtime
-python3 -B scripts/client.py check rerank --payload "$RUNTIME/payload.json"
+scripts/client.sh check rerank --payload "$RUNTIME/payload.json"
 ```
 
 `run` is deliberately blocked for this service. Its common `--state` and `--output` flags identify private paths but do not grant permission. Passing `--wallet-limit` does not override the block.
 
 ## Safety and runtime files
 
-Use only `scripts/client.py`. A `blocked` result is final. Never bypass it with direct HTTP, an SDK, edited state or undocumented quota probes. A wallet limit cannot enable an operation whose billing model is unverified.
+Use only `scripts/client.sh`. A `blocked` result is final. Never bypass it with direct HTTP, an SDK, edited state or undocumented quota probes. A wallet limit cannot enable an operation whose billing model is unverified.
 
 The helper resolves `NEURALDEEP_RERANK_API_KEY` first, then the shared `NEURALDEEP_API_KEY`. Each variable is read from the environment and then from `${CODDY_HOME:-~/.coddy}/.env`. Drift is the sole exception and has no shared fallback. Comma-separated keys are checked in order. Only the variable name and index, never a key value, enter state.
 
