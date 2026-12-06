@@ -1,5 +1,7 @@
 # Spending guard and Relay handoff
 
+The shell `check` command performs one authenticated `GET /v1/limits` with the default proxy bypass and reports sanitized diagnostics only. It never enables inference.
+
 ## Operation policy
 
 Use for NeuralDeep document reranking, model selection and local request validation. Read-only preflight is supported. Inference is blocked until vector quotas and token accounting are verified.

@@ -36,7 +36,19 @@ main() {
   need curl; need jq
   case "$COMMAND" in check)
     [ -n "$PAYLOAD" ] && { json_file "$PAYLOAD" || fail 'Payload must be a regular JSON object file'; }
-    if [ "$SERVICE" = books ]; then state_json ready ''; else state_json blocked 'Authenticated billing/preflight contract is unverified; operation remains blocked'; fi; exit 0;;
+    if [ "$SERVICE" = drift ]; then
+      state_json blocked 'Drift entitlement and remote-action budget are unverified; no remote commands are sent'; exit 0
+    fi
+    KEY=$(api_key) || { state_json blocked "No configured credential; add $OWN_KEY to the private environment"; exit 0; }
+    TMP=$(mktemp "${TMPDIR:-/tmp}/nd-check.XXXXXX") || { state_json blocked 'Unable to create private check file'; exit 0; }
+    trap 'rm -f "$TMP"' EXIT
+    RESPONSE=$(printf 'Authorization: Bearer %s\nAccept: application/json\n' "$KEY" | curl -q --noproxy '*' --request GET --header @- --max-time "$TIMEOUT" --silent --show-error --output "$TMP" --write-out '%{http_code}' "$HUB/limits" 2>/dev/null) || { state_json blocked 'Limits request failed; authenticated quota is unknown'; exit 0; }
+    case "$RESPONSE" in 200) ;; *) state_json blocked "Limits request returned HTTP $RESPONSE; authenticated quota is unknown"; exit 0;; esac
+    jq -e 'type == "object" and (.key | type == "object")' "$TMP" >/dev/null 2>&1 || { state_json blocked 'Unrecognized limits schema; authenticated quota is unknown'; exit 0; }
+    MODE=$(jq -r '.key.billing_mode // empty' "$TMP")
+    [ "$MODE" = wallet ] || { state_json blocked 'Subscription billing schema is unverified; token spend remains blocked'; exit 0; }
+    state_json blocked 'Wallet billing was observed, but token spend bounds are unverified; inference remains blocked'
+    exit 0;;
   esac
   [ "$COMMAND" = resume ] && fail 'Only music resume is supported, and its provider job contract is not verified'
   [ -n "$STATE" ] && outside_checkout "$STATE" || fail 'State must be outside the skill checkout'

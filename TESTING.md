@@ -25,6 +25,8 @@ No live authenticated quota check, billed operation or provider-success claim is
 
 ## Shell verification
 
+The shell `check` path is tested with a local fake `curl` only. It sends one authenticated `GET /v1/limits` with `--noproxy '*'`, never prints response bodies or curl diagnostics, and keeps inference blocked when billing or token bounds are unknown. Drift is tested to stop before credential resolution or any network probe. No real credentials, proxy, provider request or billed operation is used.
+
 ```bash
 sh -n scripts/client.sh
 bash tests/test_client.sh

@@ -11,7 +11,7 @@ metadata:
 
 ## Shell runtime
 
-Use `scripts/client.sh`; it requires only POSIX `sh`, `curl` and `jq`, and never reads `.env`. Books read-only GET operations are implemented. Billed inference and Drift remote execution remain fail-closed until their shell billing/preflight contract is verified. Runtime state and artifacts must be kept outside the checkout.
+Use `scripts/client.sh`. Its read-only `check` performs one authenticated `GET /v1/limits` with the default proxy bypass, reports only sanitized diagnostics, and never enables inference. It requires only POSIX `sh`, `curl` and `jq`, and never reads `.env`. Books read-only GET operations are implemented. Billed inference and Drift remote execution remain fail-closed until their shell billing/preflight contract is verified. Runtime state and artifacts must be kept outside the checkout.
 
 ## Scope
 
